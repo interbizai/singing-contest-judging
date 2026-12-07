@@ -45,16 +45,24 @@ th small{display:block;font-weight:500;color:var(--red-ink);font-size:12px}
 .me{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border-radius:14px;padding:12px 16px}
 .me b{font-size:18px}
 .link{background:none;border:0;color:var(--red-ink);font-weight:700;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media(min-width:560px){.chips{grid-template-columns:repeat(7,minmax(0,1fr))}}
-.chip{min-height:66px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
-.chip b{font-size:16px}
-.chip small{font-size:13px;color:var(--mute);white-space:nowrap}
-.chip.done small{color:var(--ok);font-weight:700}
-.chip.sel{border-color:var(--red);background:var(--red);color:#fff}
-.chip.sel small{color:#fff}
-.chip:disabled{opacity:.5;cursor:not-allowed;border-style:dashed}
-.card{background:var(--panel);border-radius:18px;padding:18px 18px 6px;margin-top:16px}
+.plist{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;min-height:62px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;cursor:pointer}
+.prow .n{font:400 24px/1 "Black Han Sans",sans-serif;color:var(--red-ink);text-align:center}
+.prow .sg{display:block;font-size:14px;line-height:1.35;color:var(--mute);word-break:keep-all;overflow-wrap:anywhere}
+.prow b{display:block;font-size:17px;line-height:1.3}
+.prow .st{font-size:13px;color:var(--mute);white-space:nowrap}
+.prow.done .st{color:var(--ok);font-weight:700}
+.prow.sel{border-color:var(--red);background:var(--red);color:#fff}
+.prow.sel .n,.prow.sel .sg,.prow.sel .st{color:#fff}
+.prow:disabled{opacity:.5;cursor:not-allowed;border-style:dashed}
+.song{font-size:15px;font-weight:700;color:var(--red-ink);margin-bottom:2px}
+.song span{font-weight:500;color:var(--mute)}
+.floor{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--spot) 30%,var(--bg));font-size:14px;line-height:1.5}
+.floor b{font-weight:900}
+.rk .sg{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk.top1 .sg{color:#4a3d12}
+.card{background:var(--panel);border-radius:18px;padding:18px 18px 6px;margin-top:16px;scroll-margin-top:12px}
+td.sgc{color:var(--mute);font-size:13px}
 .who{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .who strong{font:400 32px/1.1 "Black Han Sans",sans-serif}
 .who span{color:var(--mute);font-size:14px}
@@ -141,10 +149,12 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     <div id="score" hidden>
       <div class="me"><span>심사위원 <b id="me-name"></b></span><button class="link" id="change" type="button">이름 변경</button></div>
       <h2>채점할 참가자 <small id="prog"></small></h2>
-      <div class="chips" id="chips"></div>
+      <div class="plist" id="chips"></div>
       <div class="alldone" id="alldone" hidden>모든 참가자 채점을 마쳤습니다. 고칠 점수가 있으면 이름을 눌러 다시 저장하세요.</div>
       <div class="card" id="form" hidden>
+        <div class="song" id="csong"></div>
         <div class="who"><strong id="cname"></strong><span id="cstate"></span></div>
+        <p class="floor" id="floor"></p>
         <div id="crits"></div>
       </div>
     </div>
@@ -167,7 +177,7 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     <ol class="ranks" id="ranks"></ol>
     <h2>전체 채점표</h2>
     <div class="scroll"><table id="matrix"></table></div>
-    <p class="note">최종 총점(900점 만점) = 전문 심사위원 5명(심사위원장 포함) 점수 합 + 참가자 심사위원 점수(본인 제외 6명 중 최고점·최저점 제외한 4명) 합. 줄 그어진 점수가 제외된 최고·최저점입니다. 동점은 같은 순위입니다.</p>
+    <p class="note">최종 총점(800점 만점) = 전문 심사위원 4명 점수 합 + 참가자 심사위원 점수(본인 제외 6명 중 최고점·최저점 제외한 4명) 합. 줄 그어진 점수가 제외된 최고·최저점입니다. 동점은 같은 순위입니다.</p>
     <div class="actions">
       <button class="btn primary" id="copy" type="button">엑셀용 표 복사</button>
       <button class="btn" id="refresh" type="button">지금 새로고침</button>
@@ -257,20 +267,28 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     const doneN = list.filter(c => S.mine[c]).length;
     $('#prog').textContent = doneN + ' / ' + list.length + ' 완료';
     $('#alldone').hidden = doneN < list.length;
-    $('#chips').innerHTML = C.CONTESTANTS.map(c => {
-      const self = c === S.judge, row = S.mine[c];
-      const cls = 'chip' + (row ? ' done' : '') + (c === S.sel ? ' sel' : '');
-      const sub = self ? '본인' : row ? '✓ ' + C.rowTotal(row) + '점' : '미채점';
+    $('#chips').innerHTML = C.CONTESTANTS.map((c, i) => {
+      const self = c === S.judge, row = S.mine[c], inf = C.info(c);
+      const cls = 'prow' + (row ? ' done' : '') + (c === S.sel ? ' sel' : '');
+      const sub = self ? '본인 무대' : row ? '✓ ' + C.rowTotal(row) + '점' : '미채점';
       return '<button class="' + cls + '" type="button" data-c="' + esc(c) + '"' + (self ? ' disabled' : '') +
-        ' aria-pressed="' + (c === S.sel) + '"><b>' + esc(c) + '</b><small>' + esc(sub) + '</small></button>';
+        ' aria-pressed="' + (c === S.sel) + '"><span class="n">' + (i + 1) + '</span>' +
+        '<span><span class="sg">' + esc(inf.song) + ' · ' + esc(inf.kind) + '</span><b>' + esc(inf.label) + '</b></span>' +
+        '<span class="st">' + esc(sub) + '</span></button>';
     }).join('');
   }
+
+  const floorText = () => '<b>최저점 안내</b> · 100점 만점에 <b>최저 60점</b>입니다. 항목별로 만점의 60%가 최저점이에요 (' +
+    C.CRITERIA.map(c => esc(c.label) + ' ' + c.min + '점').join(' · ') + ').';
 
   function renderForm() {
     const form = $('#form');
     if (!S.sel) { form.hidden = true; $('#bar').hidden = true; return; }
     form.hidden = false; $('#bar').hidden = false;
-    $('#cname').textContent = S.sel;
+    const inf = C.info(S.sel);
+    $('#csong').innerHTML = (C.CONTESTANTS.indexOf(S.sel) + 1) + '번 · ' + esc(inf.song) + ' <span>(' + esc(inf.kind) + ')</span>';
+    $('#cname').textContent = inf.label;
+    $('#floor').innerHTML = floorText();
     $('#cstate').textContent = S.mine[S.sel] ? '저장됨 · 수정 가능' : '아직 채점 전';
     $('#crits').innerHTML = C.CRITERIA.map(c => {
       const v = S.vals[c.key], unset = v == null;
@@ -330,11 +348,11 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
       await store.save(row);
       const edited = !!S.mine[S.sel];
       S.mine[S.sel] = row;
-      toast(row.contestant + ' ' + C.rowTotal(row) + '점 ' + (edited ? '수정' : '저장') + '됨');
+      toast(C.info(row.contestant).label + ' ' + C.rowTotal(row) + '점 ' + (edited ? '수정' : '저장') + '됨');
       S.saving = false;
       const next = targets().find(c => !S.mine[c]);
       select(next);
-      if (!next) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (next) showForm(); else window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
       S.saving = false; updateSum();
       toast(e.message + ' — 다시 눌러 주세요', true);
@@ -347,7 +365,8 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     renderJudge(); loadMine();
   });
   $('#change').addEventListener('click', () => { S.judge = null; S.sel = null; ls.set('judge', null); renderJudge(); window.scrollTo(0, 0); });
-  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b && !b.disabled) select(b.dataset.c); });
+  const showForm = () => $('#form').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b && !b.disabled) { select(b.dataset.c); showForm(); } });
   $('#crits').addEventListener('click', e => {
     const b = e.target.closest('.step'); if (!b) return;
     const k = b.closest('.crit').dataset.k, cur = S.vals[k];
@@ -365,21 +384,21 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     const total = res.reduce((a, r) => a + r.done, 0), need = C.NEEDED * res.length;
     $('#overall').textContent = total + ' / ' + need;
     const sorted = res.slice().sort((a, b) => a.rank - b.rank || a.order - b.order);
-    const max = (C.EXPERTS.length + C.PEERS.length - 3) * 100;
+    const max = C.MAX_TOTAL;
     $('#ranks').innerHTML = total === 0 ? '<li class="empty">아직 제출된 점수가 없습니다.</li>' : sorted.map(r =>
       '<li class="rk' + (r.rank === 1 && r.done ? ' top1' : '') + '"><div class="no">' + (r.done ? r.rank : '–') + '</div>' +
-      '<div><div class="nm">' + esc(r.name) + '</div><div class="meta">전문 ' + r.expertSum + ' · 참가자 ' + r.peerSum +
+      '<div><div class="sg">' + r.order + '번 · ' + esc(r.song) + '</div><div class="nm">' + esc(r.label) + '</div><div class="meta">전문 ' + r.expertSum + ' · 참가자 ' + r.peerSum +
       ' · 채점 ' + r.done + '/' + r.needed + (r.complete ? '' : ' (진행 중)') + '</div>' +
       '<div class="meter"><i style="width:' + Math.min(100, r.total / max * 100).toFixed(1) + '%"></i></div></div>' +
       '<div class="tot">' + r.total + '<small>/ ' + max + '</small></div></li>').join('');
 
-    const head1 = '<tr><th class="nm" colspan="2"></th><th class="ge" colspan="' + C.EXPERTS.length + '">전문 심사위원</th>' +
+    const head1 = '<tr><th colspan="3"></th><th class="ge" colspan="' + C.EXPERTS.length + '">전문 심사위원</th>' +
       '<th class="ge" colspan="' + C.PEERS.length + '">참가자 심사위원</th><th class="ge" colspan="2"></th></tr>';
-    const head2 = '<tr><th class="l">순서</th><th class="l nm">참가자명</th>' +
+    const head2 = '<tr><th class="l">순서</th><th class="l">곡명</th><th class="l nm">참가자명</th>' +
       C.JUDGES.map((j, i) => '<th' + (i === 0 || i === C.EXPERTS.length ? ' class="ge"' : '') + '>' + esc(j) +
         (C.ROLES[j] ? '<small>' + esc(C.ROLES[j]) + '</small>' : '') + '</th>').join('') +
       '<th class="ge">최종 총점</th><th>최종 순위</th></tr>';
-    const body = res.map(r => '<tr><td class="l">' + r.order + '</td><td class="nm">' + esc(r.name) + '</td>' +
+    const body = res.map(r => '<tr><td class="l">' + r.order + '</td><td class="l sgc">' + esc(r.song) + '</td><td class="nm">' + esc(r.label) + '</td>' +
       C.JUDGES.map((j, i) => {
         const cell = r.cells[j], ge = i === 0 || i === C.EXPERTS.length ? ' ge' : '';
         if (cell.self) return '<td class="self' + ge + '">본인</td>';
