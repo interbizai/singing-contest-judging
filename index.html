@@ -164,6 +164,14 @@ td.rnk{font-weight:900;color:var(--red-ink)}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
 textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel);color:var(--ink)}
 .empty{color:var(--mute);padding:10px 0}
+.danger{margin-top:40px;padding-top:6px;border-top:1px solid var(--line);max-width:820px}
+.btn.warn{background:transparent;border-color:var(--red);color:var(--red-ink)}
+.confirm{margin-top:12px;background:color-mix(in srgb,var(--red) 10%,var(--bg));border:2px solid var(--red);border-radius:14px;padding:14px 16px}
+.confirm p{margin:0 0 6px}
+.confirm-t{font-weight:900;font-size:18px;color:var(--red-ink)}
+.confirm .actions{margin-top:12px}
+.btn.danger-btn{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
 @media(prefers-reduced-motion:reduce){.live i{animation:none}.toast,.prog i{transition:none}}
 </style>
 </head>
@@ -229,6 +237,18 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
       <button class="btn" id="refresh" type="button">지금 새로고침</button>
     </div>
     <textarea id="tsv" hidden readonly aria-label="엑셀에 붙여넣을 표"></textarea>
+    <div class="danger">
+      <h2>진행자 관리</h2>
+      <button class="btn warn" id="reset" type="button">전체 점수 초기화</button>
+      <div class="confirm" id="reset-confirm" hidden role="alert">
+        <p class="confirm-t">⚠ 정말 초기화할까요?</p>
+        <p id="reset-msg"></p>
+        <div class="actions">
+          <button class="btn" id="reset-cancel" type="button">취소</button>
+          <button class="btn danger-btn" id="reset-go" type="button">네, 전부 지웁니다</button>
+        </div>
+      </div>
+    </div>
   </main>
 </section>
 
@@ -263,6 +283,11 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
           method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, h), body: JSON.stringify(row)
         });
         if (!r.ok) throw new Error('저장 실패 (' + r.status + ')');
+      },
+      async reset() {
+        const r = await fetch(url.replace(/\/$/, '') + '/rest/v1/rpc/reset_contest_scores', { method: 'POST', headers: h, body: '{}' });
+        if (!r.ok) throw new Error('초기화 실패 (' + r.status + ')');
+        return r.json();
       }
     };
   }
@@ -274,7 +299,8 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
         const all = read().filter(r => !(r.judge === row.judge && r.contestant === row.contestant));
         all.push(Object.assign({ updated_at: new Date().toISOString() }, row));
         ls.set('mock_scores', JSON.stringify(all));
-      }
+      },
+      async reset() { const n = read().length; ls.set('mock_scores', '[]'); return n; }
     };
   }
   const MOCK = !cfg.supabaseUrl;
@@ -392,7 +418,11 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     S.pushed = false; S.view = 'list'; S.sel = null;
     renderJudge();
     window.scrollTo({ top: 0, behavior: 'auto' });
+    loadMine(); // 진행자가 초기화했을 수 있으니 목록으로 올 때마다 새로 불러옴
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && S.judge && S.view === 'list' && location.hash !== '#results') loadMine();
+  });
   window.addEventListener('popstate', () => { if (S.view === 'form' && location.hash !== '#results') showList(true); });
 
   async function loadMine() {
@@ -449,7 +479,7 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
   $('#submit').addEventListener('click', submit);
 
   /* ---------- 결과 화면 ---------- */
-  let timer = null, lastResults = null;
+  let timer = null, lastResults = null, lastRowCount = 0;
   const AWARDS = [['대상', 1], ['최우수상', 2], ['우수상', 3]];
 
   function renderAwards(res, total, need) {
@@ -508,6 +538,7 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
   async function refreshResults() {
     try {
       const rows = await store.list();
+      lastRowCount = rows.length;
       lastResults = C.compute(rows);
       renderResults(lastResults);
       $('#live').classList.remove('bad');
@@ -531,6 +562,39 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     ta.value = text;
     try { await navigator.clipboard.writeText(text); ta.hidden = true; toast('복사됨 — 엑셀이나 구글 시트 A1 칸에 붙여넣으세요'); }
     catch (e) { ta.hidden = false; ta.focus(); ta.select(); toast('아래 표를 길게 눌러 복사하세요'); }
+  });
+
+  /* 전체 초기화: 버튼 → 주의 문구와 확인 버튼 → 확인 버튼을 눌러야 삭제 (20초 지나면 자동 취소) */
+  let armedAt = 0, disarmTimer = null;
+  function disarm() {
+    clearTimeout(disarmTimer); armedAt = 0;
+    $('#reset-confirm').hidden = true; $('#reset').hidden = false;
+  }
+  $('#reset').addEventListener('click', async () => {
+    await refreshResults();
+    if (!lastRowCount) { toast('저장된 점수가 없어 지울 것이 없습니다'); return; }
+    $('#reset-msg').textContent = '모든 심사위원이 낸 점수 ' + lastRowCount + '개가 전부 지워지고 되돌릴 수 없습니다. ' +
+      '결과를 남겨야 하면 먼저 위의 "엑셀용 표 복사"로 백업해 두세요.';
+    $('#reset').hidden = true; $('#reset-confirm').hidden = false;
+    $('#reset-cancel').focus();
+    armedAt = Date.now();
+    clearTimeout(disarmTimer); disarmTimer = setTimeout(disarm, 20000);
+  });
+  $('#reset-cancel').addEventListener('click', disarm);
+  $('#reset-go').addEventListener('click', async () => {
+    if (!armedAt || Date.now() - armedAt < 700) return; // 두 번 빠르게 눌러 실수로 지워지는 것 방지
+    const b = $('#reset-go');
+    b.disabled = true; b.textContent = '지우는 중…';
+    try {
+      const n = await store.reset();
+      disarm();
+      toast('초기화했습니다 (점수 ' + n + '개 삭제)');
+      await refreshResults();
+    } catch (e) {
+      toast(e.message + ' — 다시 시도해 주세요', true);
+    } finally {
+      b.disabled = false; b.textContent = '네, 전부 지웁니다';
+    }
   });
 
   /* ---------- 화면 전환 ---------- */
