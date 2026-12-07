@@ -4,109 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#c8102e">
 <title>노래 경연 심사</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 무대 옆 심사석 — 빠르고 또렷하게, 엄지 하나로
-   IDEA: 경연 채점 카드와 무대 전광판
-   PICTURE: 채점 카드 자체 — 큰 숫자, 큰 버튼 / 결과는 순위 전광판
-   COLOUR and TYPE: 무대 막 빨강 + 흰 바탕 + 조명 노랑 1등 표시 / Black Han Sans + Noto Sans KR
-   LAYOUT: 한 열, 하단 고정 합계·제출 바; 결과는 순위 목록 → 전체 채점표 */
+   IDEA: 경연 채점 카드와 시상 전광판
+   PICTURE: 채점 카드 자체(큰 숫자, 큰 슬라이더) / 결과는 대상·최우수상·우수상 시상대
+   COLOUR and TYPE: 무대 막 빨강 + 흰 바탕 + 조명 노랑(대상) / Black Han Sans + Noto Sans KR
+   LAYOUT: 폰 한 열. 심사: 목록 → 채점 화면(하단 고정 합계·제출). 결과: 시상 → 순위 → 전체 표 */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#141013);--panel:light-dark(#f4f1f2,#211b1e);--line:light-dark(#e3dcdf,#3a3135);
 --ink:light-dark(#1b1517,#f6eff2);--mute:light-dark(#6d6367,#b3a8ad);
---red:#c8102e;--red-ink:light-dark(#a50d26,#ff7389);--spot:#ffcc29;--spot-ink:#1b1517;--ok:light-dark(#0f7a4a,#5fd39a)}
+--red:#c8102e;--red-ink:light-dark(#a50d26,#ff7389);--spot:#ffcc29;--spot-ink:#1b1517;--ok:light-dark(#0f7a4a,#5fd39a);
+--silver:light-dark(#e6e4ea,#2e2b33);--bronze:light-dark(#f3dcc7,#3b2b20)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
 [hidden]{display:none!important}
 body[data-view=judge] .results-only,body[data-view=results] .judge-only{display:none}
 .mock{background:var(--spot);color:var(--spot-ink);text-align:center;font-size:14px;padding:6px 12px}
-.top{background:var(--red);color:#fff;padding:calc(20px + env(safe-area-inset-top)) max(5vw,16px) 22px}
-.top .in{max-width:1240px;margin:0 auto}
-.top h1{font:400 clamp(30px,7vw,46px)/1.05 "Black Han Sans",sans-serif;margin:0;text-wrap:balance}
-.top p{margin:8px 0 0;font-size:15px;opacity:.92}
-.wrap{max-width:760px;margin:0 auto;padding:22px max(4vw,16px) 130px}
-.wrap.wide{max-width:1240px;padding-bottom:48px}
-h2{font-size:18px;margin:26px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2{font-size:18px;margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 h2:first-child{margin-top:0}
 h2 small,h3 small{font-weight:500;color:var(--mute);font-size:14px}
 h3{font-size:15px;margin:18px 0 8px;color:var(--mute);font-weight:700}
+
+/* ---------- 심사 화면 ---------- */
+.jtop{position:sticky;top:0;z-index:6;background:var(--red);color:#fff;padding:calc(8px + env(safe-area-inset-top)) max(4vw,14px) 8px}
+.jtop .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:44px}
+.jt{font:400 21px/1.1 "Black Han Sans",sans-serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.me b{font-size:15px}
+.chg{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;min-height:36px;padding:0 12px;font-size:14px;font-weight:700;cursor:pointer}
+.jwrap{max-width:640px;margin:0 auto;padding:18px max(4vw,14px) calc(120px + env(safe-area-inset-bottom))}
+.lead{font:400 28px/1.15 "Black Han Sans",sans-serif;margin:4px 0 4px}
+.sub{color:var(--mute);margin:0 0 8px;font-size:15px}
 .pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(min-width:560px){.pick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.pick{min-height:60px;border:2px solid var(--line);background:var(--bg);border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;padding:8px}
-.pick:hover{border-color:var(--red)}
-.pick.chair{grid-column:1/-1}
-.pick small{display:block;font-size:13px;font-weight:500;color:var(--red-ink)}
-th small{display:block;font-weight:500;color:var(--red-ink);font-size:12px}
-.me{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border-radius:14px;padding:12px 16px}
-.me b{font-size:18px}
-.link{background:none;border:0;color:var(--red-ink);font-weight:700;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.plist{display:grid;gap:8px}
-.prow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;min-height:62px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;cursor:pointer}
-.prow .n{font:400 24px/1 "Black Han Sans",sans-serif;color:var(--red-ink);text-align:center}
-.prow .sg{display:block;font-size:14px;line-height:1.35;color:var(--mute);word-break:keep-all;overflow-wrap:anywhere}
-.prow b{display:block;font-size:17px;line-height:1.3}
-.prow .st{font-size:13px;color:var(--mute);white-space:nowrap}
-.prow.done .st{color:var(--ok);font-weight:700}
-.prow.sel{border-color:var(--red);background:var(--red);color:#fff}
-.prow.sel .n,.prow.sel .sg,.prow.sel .st{color:#fff}
-.prow:disabled{opacity:.5;cursor:not-allowed;border-style:dashed}
-.song{font-size:15px;font-weight:700;color:var(--red-ink);margin-bottom:2px}
-.song span{font-weight:500;color:var(--mute)}
-.floor{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--spot) 30%,var(--bg));font-size:14px;line-height:1.5}
+.pick{min-height:58px;border:2px solid var(--line);background:var(--bg);border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;padding:8px}
+.pick:active{border-color:var(--red)}
+.guide{margin-top:22px;background:var(--panel);border-radius:14px;padding:14px 16px;font-size:15px}
+.guide ol{margin:6px 0 0;padding-left:20px}
+.guide li{margin:2px 0}
+.floor{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--spot) 32%,var(--bg));font-size:14px;line-height:1.5}
 .floor b{font-weight:900}
-.rk .sg{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rk.top1 .sg{color:#4a3d12}
-.card{background:var(--panel);border-radius:18px;padding:18px 18px 6px;margin-top:16px;scroll-margin-top:12px}
-td.sgc{color:var(--mute);font-size:13px}
-.who{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.who strong{font:400 32px/1.1 "Black Han Sans",sans-serif}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 14px}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:4px;transition:width .3s}
+.plist{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;min-height:64px;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:9px 12px;cursor:pointer;width:100%}
+.prow .n{font:400 26px/1 "Black Han Sans",sans-serif;color:var(--red-ink);text-align:center}
+.prow .sg{display:block;font-size:14px;line-height:1.35;color:var(--mute);word-break:keep-all;overflow-wrap:anywhere}
+.prow b{display:block;font-size:18px;line-height:1.3}
+.prow .st{font-size:14px;color:var(--mute);white-space:nowrap;text-align:right}
+.prow .st em{display:block;font-style:normal;font-size:12px}
+.prow.done{background:color-mix(in srgb,var(--ok) 7%,var(--bg))}
+.prow.done .st{color:var(--ok);font-weight:700}
+.prow.next{border-color:var(--red)}
+.prow.next .st{color:var(--red-ink);font-weight:700}
+.prow:disabled{opacity:.5;cursor:not-allowed;border-style:dashed}
+.alldone{background:color-mix(in srgb,var(--ok) 12%,var(--bg));border-radius:14px;padding:14px 16px;margin-bottom:14px;color:var(--ok);font-weight:700}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 10px}
+.back{border:0;background:none;color:var(--red-ink);font-weight:700;font-size:16px;min-height:44px;padding:0 4px 0 0;cursor:pointer}
+.fprog{color:var(--mute);font-size:14px}
+.song{font-size:15px;font-weight:700;color:var(--red-ink);line-height:1.4}
+.song span{font-weight:500;color:var(--mute)}
+.who{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:2px}
+.who strong{font:400 34px/1.1 "Black Han Sans",sans-serif}
 .who span{color:var(--mute);font-size:14px}
-.crit{padding:16px 0;border-top:1px solid var(--line)}
-.crit:first-of-type{margin-top:12px}
-.crit-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.crit-head b{font-size:17px}
-.crit-head span{color:var(--mute);font-size:14px;white-space:nowrap}
-.ctrl{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;gap:10px;margin-top:8px}
-.step{height:56px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:28px;font-weight:700;line-height:1;cursor:pointer;touch-action:manipulation}
+.who span.saved{color:var(--ok);font-weight:700}
+.crit{padding:14px 0 8px;border-bottom:1px solid var(--line)}
+.crit:last-child{border-bottom:0}
+.crit-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.crit-head b{font-size:18px;display:block;line-height:1.2}
+.crit-head .rng{color:var(--mute);font-size:13px}
+.val{font:400 44px/1 "Black Han Sans",sans-serif;font-variant-numeric:tabular-nums;min-width:2.2ch;text-align:right}
+.val.unset{color:color-mix(in srgb,var(--mute) 45%,transparent)}
+.ctrl{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:10px;margin-top:6px}
+.step{height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:28px;font-weight:700;line-height:1;cursor:pointer}
 .step:active{background:var(--line)}
-.val{font:400 46px/1 "Black Han Sans",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
-.val.unset{color:var(--mute)}
-input[type=range]{width:100%;height:44px;margin:6px 0 0;accent-color:var(--red);cursor:pointer}
-input[type=range].unset{opacity:.4}
-.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
-.alldone{background:var(--panel);border-radius:14px;padding:14px 16px;margin-top:16px;color:var(--ok);font-weight:700}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));z-index:5}
-.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:16px}
-.sum{flex:none;white-space:nowrap;color:var(--mute);font-size:14px}
-.sum b{font:400 36px/1 "Black Han Sans",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;margin:0 2px}
-.submit{flex:1;height:58px;border:0;border-radius:14px;background:var(--red);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:52px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--red)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--red)}
+input[type=range].unset::-webkit-slider-runnable-track{background:var(--line)}
+input[type=range].unset::-webkit-slider-thumb{border-color:var(--mute)}
+input[type=range].unset::-moz-range-progress{background:transparent}
+input[type=range].unset::-moz-range-thumb{border-color:var(--mute)}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;padding:0 62px;margin-top:-6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.bar .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.sum{flex:none;white-space:nowrap;color:var(--mute);font-size:14px;line-height:1.1;text-align:center}
+.sum b{display:block;font:400 34px/1 "Black Han Sans",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.submit{flex:1;height:56px;border:0;border-radius:14px;background:var(--red);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
 .submit:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
-.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;transition:opacity .2s,transform .2s;pointer-events:none;width:max-content;max-width:90vw;z-index:9;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;transition:opacity .2s,transform .2s;pointer-events:none;width:max-content;max-width:90vw;z-index:9;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:var(--red);color:#fff}
+
+/* ---------- 결과 화면 ---------- */
+.top{background:var(--red);color:#fff;padding:calc(16px + env(safe-area-inset-top)) max(4vw,14px) 16px}
+.top .in{max-width:1240px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.top h1{font:400 clamp(26px,6vw,40px)/1.05 "Black Han Sans",sans-serif;margin:0}
+.top p{margin:0;font-size:14px;opacity:.95}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px) 48px}
 .live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--spot);margin-right:6px;vertical-align:1px;animation:pulse 1.6s infinite}
 .live.bad i{background:#fff;animation:none}
 @keyframes pulse{50%{opacity:.25}}
-@media(prefers-reduced-motion:reduce){.live i{animation:none}.toast{transition:none}}
-.ranks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.awhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.awhead h2{margin:0}
+.badge{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--panel);color:var(--mute)}
+.badge.final{background:var(--ok);color:#fff}
+.awards{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.awards{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}.aw.a2{order:-1}.aw.a1{padding-block:30px}}
+.aw{border-radius:18px;padding:14px 16px 16px}
+.aw.a1{background:var(--spot);color:var(--spot-ink)}
+.aw.a2{background:var(--silver)}
+.aw.a3{background:var(--bronze)}
+.aw-t{font:400 22px/1 "Black Han Sans",sans-serif;display:flex;gap:8px;align-items:center}
+.aw.a1 .aw-t{font-size:30px}
+.tie{font:700 12px/1.4 "Noto Sans KR",sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px}
+.aw-p{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 12px;margin-top:10px}
+.aw-p+.aw-p{border-top:1px dashed color-mix(in srgb,currentColor 30%,transparent);padding-top:10px}
+.aw-sg{grid-column:1/-1;font-size:13px;opacity:.75;word-break:keep-all}
+.aw-nm{font-size:23px;font-weight:900;line-height:1.2;word-break:keep-all}
+.aw.a1 .aw-nm{font-size:30px}
+.aw-sc{font:400 32px/1 "Black Han Sans",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.aw.a1 .aw-sc{font-size:40px}
+.aw-sc small{font:500 13px "Noto Sans KR",sans-serif;margin-left:3px;opacity:.75}
+.aw-empty{margin-top:10px;opacity:.7;font-size:15px}
+.awnote{color:var(--mute);font-size:13px;margin:8px 0 0}
+.ranks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 @media(min-width:900px){.ranks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.rk{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--panel);border-radius:16px;padding:14px 16px}
-.rk .no{font:400 36px/1 "Black Han Sans",sans-serif;color:var(--red-ink);text-align:center}
-.rk .nm{font-weight:700;font-size:19px}
+.rk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:12px 14px}
+.rk .no{font:400 30px/1 "Black Han Sans",sans-serif;color:var(--red-ink);text-align:center}
+.rk .sg{font-size:13px;color:var(--mute);word-break:keep-all}
+.rk .nm{font-weight:700;font-size:18px}
 .rk .meta{font-size:13px;color:var(--mute)}
-.rk .tot{font:400 34px/1 "Black Han Sans",sans-serif;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk .tot{font:400 30px/1 "Black Han Sans",sans-serif;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rk .tot small{display:block;font:500 12px/1.4 "Noto Sans KR",sans-serif;color:var(--mute)}
-.rk.top1{background:var(--spot);color:var(--spot-ink)}
-.rk.top1 .no{color:var(--spot-ink)}
-.rk.top1 .meta,.rk.top1 .tot small{color:#4a3d12}
-.meter{height:6px;background:color-mix(in srgb,var(--line) 80%,transparent);border-radius:3px;margin-top:7px;overflow:hidden}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--red);border-radius:3px}
-.rk.top1 .meter i{background:var(--spot-ink)}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
 th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
@@ -116,6 +158,7 @@ thead tr:first-child th{color:var(--mute);font-weight:500;text-align:center}
 .l{text-align:left}
 td.nm{position:sticky;left:0;background:var(--bg);font-weight:700;text-align:left}
 th.nm{position:sticky;left:0;z-index:1}
+td.sgc{color:var(--mute);font-size:13px}
 td.self{color:var(--mute);text-align:center;background:var(--panel)}
 td.miss{color:var(--mute)}
 td.drop{color:var(--mute);text-decoration:line-through}
@@ -127,36 +170,45 @@ td.rnk{font-weight:900;color:var(--red-ink)}
 .btn{min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
 textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel);color:var(--ink)}
-.empty{color:var(--mute);padding:14px 0}
+.empty{color:var(--mute);padding:10px 0}
+@media(prefers-reduced-motion:reduce){.live i{animation:none}.toast,.prog i{transition:none}}
 </style>
 </head>
 <body data-view="judge">
 <div class="mock" id="mock" hidden>테스트 모드: 저장소가 연결되지 않아 이 기기에만 저장됩니다</div>
 
 <section class="judge-only">
-  <header class="top"><div class="in">
-    <h1 id="title">노래 경연 심사표</h1>
-    <p id="who-line">먼저 본인 이름을 선택해 주세요</p>
+  <header class="jtop"><div class="in">
+    <span class="jt" id="title">노래 경연 심사표</span>
+    <span class="me" id="me" hidden><b id="me-name"></b><button class="chg" id="change" type="button">변경</button></span>
   </div></header>
-  <main class="wrap">
+  <main class="jwrap">
     <div id="pick">
-      <h2>심사위원 선택</h2>
+      <p class="lead">본인 이름을 눌러 주세요</p>
+      <p class="sub">한 번 고르면 이 휴대폰이 기억합니다.</p>
       <h3>전문 심사위원</h3>
       <div class="pick-grid" id="pick-e"></div>
-      <h3>참가자 심사위원 <small>본인 무대는 채점하지 않습니다</small></h3>
+      <h3>참가자 심사위원 <small>본인 무대는 채점하지 않아요</small></h3>
       <div class="pick-grid" id="pick-p"></div>
-    </div>
-    <div id="score" hidden>
-      <div class="me"><span>심사위원 <b id="me-name"></b></span><button class="link" id="change" type="button">이름 변경</button></div>
-      <h2>채점할 참가자 <small id="prog"></small></h2>
-      <div class="plist" id="chips"></div>
-      <div class="alldone" id="alldone" hidden>모든 참가자 채점을 마쳤습니다. 고칠 점수가 있으면 이름을 눌러 다시 저장하세요.</div>
-      <div class="card" id="form" hidden>
-        <div class="song" id="csong"></div>
-        <div class="who"><strong id="cname"></strong><span id="cstate"></span></div>
-        <p class="floor" id="floor"></p>
-        <div id="crits"></div>
+      <div class="guide"><b>심사 방법</b>
+        <ol><li>무대가 끝나면 목록에서 해당 순서를 누릅니다.</li><li>세 항목 점수를 슬라이더나 −/+ 로 맞춥니다.</li><li>아래 빨간 버튼으로 제출합니다. 제출한 점수도 다시 눌러 고칠 수 있어요.</li></ol>
+        <p class="floor" id="floor-pick"></p>
       </div>
+    </div>
+
+    <div id="list" hidden>
+      <h2>공연 순서 <small id="prog-t"></small></h2>
+      <div class="prog"><i id="prog-bar" style="width:0"></i></div>
+      <div class="alldone" id="alldone" hidden>모든 무대 채점을 마쳤습니다. 고칠 점수가 있으면 해당 순서를 눌러 다시 저장하세요.</div>
+      <div class="plist" id="chips"></div>
+    </div>
+
+    <div id="form" hidden>
+      <div class="fhead"><button class="back" id="back" type="button">‹ 공연 목록</button><span class="fprog" id="fprog"></span></div>
+      <div class="song" id="csong"></div>
+      <div class="who"><strong id="cname"></strong><span id="cstate"></span></div>
+      <p class="floor" id="floor"></p>
+      <div id="crits"></div>
     </div>
   </main>
   <div class="bar" id="bar" hidden>
@@ -172,8 +224,11 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     <h1>최종 결과</h1>
     <p><span class="live" id="live"><i></i><span id="stamp">불러오는 중…</span></span> · 채점 <span id="overall">–</span></p>
   </div></header>
-  <main class="wrap wide">
-    <h2>순위 <small>5초마다 자동 갱신</small></h2>
+  <main class="wrap">
+    <div class="awhead"><h2>시상</h2><span class="badge" id="awbadge">불러오는 중</span></div>
+    <div class="awards" id="awards"></div>
+    <p class="awnote" id="awnote"></p>
+    <h2>전체 순위 <small>5초마다 자동 갱신</small></h2>
     <ol class="ranks" id="ranks"></ol>
     <h2>전체 채점표</h2>
     <div class="scroll"><table id="matrix"></table></div>
@@ -199,6 +254,7 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
   };
+  const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
   function restStore(url, key) {
     const base = url.replace(/\/$/, '') + '/rest/v1/contest_scores';
@@ -243,62 +299,70 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
   }
 
   /* ---------- 심사 화면 ---------- */
-  const S = { judge: ls.get('judge'), mine: {}, sel: null, vals: {}, saving: false };
+  const S = { judge: ls.get('judge'), mine: {}, sel: null, vals: {}, saving: false, view: 'list', pushed: false };
   if (S.judge && !C.JUDGES.includes(S.judge)) S.judge = null;
   const targets = () => C.CONTESTANTS.filter(c => c !== S.judge);
-  const mid = k => { const c = C.CRITERIA.find(x => x.key === k); return Math.round((c.min + c.max) / 2); };
+  const nextTodo = () => targets().find(c => !S.mine[c]);
+  const crit = k => C.CRITERIA.find(x => x.key === k);
+  const mid = k => { const c = crit(k); return Math.round((c.min + c.max) / 2); };
+  const pct = (k, v) => { const c = crit(k); return ((v - c.min) / (c.max - c.min) * 100).toFixed(1) + '%'; };
+  const floorText = '<b>최저점 안내</b> · 100점 만점에 <b>최저 60점</b>입니다. 항목별로 만점의 60%가 최저점이에요 (' +
+    C.CRITERIA.map(c => esc(c.label) + ' ' + c.min + '점').join(' · ') + ').';
 
   function renderPicker() {
-    const btn = n => '<button class="pick' + (C.ROLES[n] ? ' chair' : '') + '" type="button" data-j="' + esc(n) + '">' + esc(n) +
-      (C.ROLES[n] ? '<small>' + esc(C.ROLES[n]) + '</small>' : '') + '</button>';
+    const btn = n => '<button class="pick" type="button" data-j="' + esc(n) + '">' + esc(n) + '</button>';
     $('#pick-e').innerHTML = C.EXPERTS.map(btn).join('');
     $('#pick-p').innerHTML = C.PEERS.map(btn).join('');
+    $('#floor-pick').innerHTML = floorText;
+    $('#floor').innerHTML = floorText;
   }
 
   function renderJudge() {
-    const has = !!S.judge;
-    $('#pick').hidden = has; $('#score').hidden = !has; $('#bar').hidden = !has || !S.sel;
-    $('#who-line').textContent = has ? S.judge + ' 심사위원님, 참가자를 골라 점수를 입력해 주세요' : '먼저 본인 이름을 선택해 주세요';
-    if (has) { $('#me-name').textContent = S.judge; renderChips(); renderForm(); }
+    const has = !!S.judge, form = has && S.view === 'form' && S.sel;
+    $('#pick').hidden = has;
+    $('#list').hidden = !has || form;
+    $('#form').hidden = !form;
+    $('#bar').hidden = !form;
+    $('#me').hidden = !has;
+    $('#me-name').textContent = S.judge || '';
+    if (!has) return;
+    renderList();
+    if (form) renderForm();
   }
 
-  function renderChips() {
-    const list = targets();
-    const doneN = list.filter(c => S.mine[c]).length;
-    $('#prog').textContent = doneN + ' / ' + list.length + ' 완료';
+  function renderList() {
+    const list = targets(), doneN = list.filter(c => S.mine[c]).length, nx = nextTodo();
+    $('#prog-t').textContent = doneN + ' / ' + list.length + ' 완료';
+    $('#prog-bar').style.width = (doneN / list.length * 100) + '%';
+    $('#fprog').textContent = doneN + ' / ' + list.length + ' 완료';
     $('#alldone').hidden = doneN < list.length;
     $('#chips').innerHTML = C.CONTESTANTS.map((c, i) => {
       const self = c === S.judge, row = S.mine[c], inf = C.info(c);
-      const cls = 'prow' + (row ? ' done' : '') + (c === S.sel ? ' sel' : '');
-      const sub = self ? '본인 무대' : row ? '✓ ' + C.rowTotal(row) + '점' : '미채점';
-      return '<button class="' + cls + '" type="button" data-c="' + esc(c) + '"' + (self ? ' disabled' : '') +
-        ' aria-pressed="' + (c === S.sel) + '"><span class="n">' + (i + 1) + '</span>' +
+      const cls = 'prow' + (row ? ' done' : '') + (c === nx ? ' next' : '');
+      const st = self ? '본인 무대' : row ? '✓ ' + C.rowTotal(row) + '점<em>수정 가능</em>' : c === nx ? '채점하기 ›' : '미채점';
+      return '<button class="' + cls + '" type="button" data-c="' + esc(c) + '"' + (self ? ' disabled' : '') + '>' +
+        '<span class="n">' + (i + 1) + '</span>' +
         '<span><span class="sg">' + esc(inf.song) + ' · ' + esc(inf.kind) + '</span><b>' + esc(inf.label) + '</b></span>' +
-        '<span class="st">' + esc(sub) + '</span></button>';
+        '<span class="st">' + st + '</span></button>';
     }).join('');
   }
 
-  const floorText = () => '<b>최저점 안내</b> · 100점 만점에 <b>최저 60점</b>입니다. 항목별로 만점의 60%가 최저점이에요 (' +
-    C.CRITERIA.map(c => esc(c.label) + ' ' + c.min + '점').join(' · ') + ').';
-
   function renderForm() {
-    const form = $('#form');
-    if (!S.sel) { form.hidden = true; $('#bar').hidden = true; return; }
-    form.hidden = false; $('#bar').hidden = false;
-    const inf = C.info(S.sel);
+    const inf = C.info(S.sel), saved = !!S.mine[S.sel];
     $('#csong').innerHTML = (C.CONTESTANTS.indexOf(S.sel) + 1) + '번 · ' + esc(inf.song) + ' <span>(' + esc(inf.kind) + ')</span>';
     $('#cname').textContent = inf.label;
-    $('#floor').innerHTML = floorText();
-    $('#cstate').textContent = S.mine[S.sel] ? '저장됨 · 수정 가능' : '아직 채점 전';
+    const st = $('#cstate');
+    st.textContent = saved ? '✓ 저장됨 · 고치면 다시 저장' : '아직 채점 전';
+    st.className = saved ? 'saved' : '';
     $('#crits').innerHTML = C.CRITERIA.map(c => {
-      const v = S.vals[c.key], unset = v == null;
+      const v = S.vals[c.key], unset = v == null, cur = unset ? mid(c.key) : v;
       return '<div class="crit" data-k="' + c.key + '">' +
-        '<div class="crit-head"><b>' + esc(c.label) + '</b><span>' + c.min + '–' + c.max + '점</span></div>' +
+        '<div class="crit-head"><span><b>' + esc(c.label) + '</b><span class="rng">' + c.min + '~' + c.max + '점 (최저 ' + c.min + ')</span></span>' +
+        '<output class="val' + (unset ? ' unset' : '') + '">' + (unset ? '–' : v) + '</output></div>' +
         '<div class="ctrl"><button class="step" type="button" data-d="-1" aria-label="' + esc(c.label) + ' 1점 내리기">−</button>' +
-        '<output class="val' + (unset ? ' unset' : '') + '">' + (unset ? '–' : v) + '</output>' +
-        '<button class="step" type="button" data-d="1" aria-label="' + esc(c.label) + ' 1점 올리기">+</button></div>' +
-        '<input type="range" min="' + c.min + '" max="' + c.max + '" step="1" value="' + (unset ? mid(c.key) : v) + '"' +
+        '<input type="range" min="' + c.min + '" max="' + c.max + '" step="1" value="' + cur + '" style="--p:' + pct(c.key, cur) + '"' +
         (unset ? ' class="unset"' : '') + ' aria-label="' + esc(c.label) + '">' +
+        '<button class="step" type="button" data-d="1" aria-label="' + esc(c.label) + ' 1점 올리기">+</button></div>' +
         '<div class="ticks"><span>' + c.min + '</span><span>' + c.max + '</span></div></div>';
     }).join('');
     updateSum();
@@ -310,26 +374,35 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     $('#sum').textContent = ready ? vs.reduce((a, b) => a + b, 0) : '–';
     const btn = $('#submit');
     btn.disabled = !ready || S.saving;
-    btn.textContent = S.saving ? '저장 중…' : !ready ? '세 항목을 모두 입력하세요' : S.mine[S.sel] ? '수정 저장' : '점수 제출';
+    btn.textContent = S.saving ? '저장 중…' : !ready ? '세 항목을 모두 맞춰 주세요' : S.mine[S.sel] ? '수정 저장' : '점수 제출';
   }
 
   function setVal(k, v) {
-    const c = C.CRITERIA.find(x => x.key === k);
+    const c = crit(k);
     v = Math.max(c.min, Math.min(c.max, v));
     S.vals[k] = v;
     const box = document.querySelector('.crit[data-k="' + k + '"]');
     const out = box.querySelector('.val'), rng = box.querySelector('input');
     out.textContent = v; out.classList.remove('unset');
-    rng.value = v; rng.classList.remove('unset');
+    rng.value = v; rng.classList.remove('unset'); rng.style.setProperty('--p', pct(k, v));
     updateSum();
   }
 
-  function select(c) {
-    S.sel = c || null;
-    const row = c && S.mine[c];
+  function openForm(c, push) {
+    S.sel = c; S.view = 'form';
+    const row = S.mine[c];
     S.vals = row ? { vocal: row.vocal, stage: row.stage, prep: row.prep } : {};
+    if (push && !S.pushed) { try { history.pushState({ form: 1 }, ''); S.pushed = true; } catch (e) {} }
     renderJudge();
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
+  function showList(fromPop) {
+    if (!fromPop && S.pushed) { history.back(); return; }
+    S.pushed = false; S.view = 'list'; S.sel = null;
+    renderJudge();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  window.addEventListener('popstate', () => { if (S.view === 'form' && location.hash !== '#results') showList(true); });
 
   async function loadMine() {
     try {
@@ -337,7 +410,7 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
       S.mine = {};
       rows.forEach(r => { S.mine[r.contestant] = r; });
     } catch (e) { toast(e.message + ' — 인터넷 연결을 확인해 주세요', true); }
-    select(targets().find(c => !S.mine[c]));
+    renderJudge();
   }
 
   async function submit() {
@@ -348,11 +421,15 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
       await store.save(row);
       const edited = !!S.mine[S.sel];
       S.mine[S.sel] = row;
-      toast(C.info(row.contestant).label + ' ' + C.rowTotal(row) + '점 ' + (edited ? '수정' : '저장') + '됨');
       S.saving = false;
-      const next = targets().find(c => !S.mine[c]);
-      select(next);
-      if (next) showForm(); else window.scrollTo({ top: 0, behavior: 'smooth' });
+      const nx = nextTodo();
+      if (nx) {
+        toast(C.info(row.contestant).label + ' ' + C.rowTotal(row) + '점 ' + (edited ? '수정' : '저장') + '됨 · 다음 무대로 넘어갑니다');
+        openForm(nx, false);
+      } else {
+        toast(C.info(row.contestant).label + ' ' + C.rowTotal(row) + '점 ' + (edited ? '수정' : '저장') + '됨');
+        showList();
+      }
     } catch (e) {
       S.saving = false; updateSum();
       toast(e.message + ' — 다시 눌러 주세요', true);
@@ -361,12 +438,15 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
 
   $('#pick').addEventListener('click', e => {
     const b = e.target.closest('[data-j]'); if (!b) return;
-    S.judge = b.dataset.j; ls.set('judge', S.judge); S.mine = {}; S.sel = null;
-    renderJudge(); loadMine();
+    S.judge = b.dataset.j; ls.set('judge', S.judge); S.mine = {}; S.sel = null; S.view = 'list';
+    renderJudge(); loadMine(); window.scrollTo(0, 0);
   });
-  $('#change').addEventListener('click', () => { S.judge = null; S.sel = null; ls.set('judge', null); renderJudge(); window.scrollTo(0, 0); });
-  const showForm = () => $('#form').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b && !b.disabled) { select(b.dataset.c); showForm(); } });
+  $('#change').addEventListener('click', () => {
+    S.judge = null; S.sel = null; S.view = 'list'; ls.set('judge', null);
+    renderJudge(); window.scrollTo(0, 0);
+  });
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b && !b.disabled) openForm(b.dataset.c, true); });
+  $('#back').addEventListener('click', () => showList());
   $('#crits').addEventListener('click', e => {
     const b = e.target.closest('.step'); if (!b) return;
     const k = b.closest('.crit').dataset.k, cur = S.vals[k];
@@ -379,14 +459,35 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
 
   /* ---------- 결과 화면 ---------- */
   let timer = null, lastResults = null;
+  const AWARDS = [['대상', 1], ['최우수상', 2], ['우수상', 3]];
+
+  function renderAwards(res, total, need) {
+    const any = total > 0, final = total === need;
+    const badge = $('#awbadge');
+    badge.textContent = !any ? '채점 대기' : final ? '최종 확정' : '실시간 잠정';
+    badge.className = 'badge' + (final ? ' final' : '');
+    let tie = false;
+    $('#awards').innerHTML = AWARDS.map(([t, k], i) => {
+      const who = any ? res.filter(r => r.done && r.rank === k) : [];
+      if (who.length > 1) tie = true;
+      const body = who.length ? who.map(r =>
+        '<div class="aw-p"><div class="aw-sg">' + r.order + '번 · ' + esc(r.song) + '</div>' +
+        '<div class="aw-nm">' + esc(r.label) + '</div><div class="aw-sc">' + r.total + '<small>/ ' + C.MAX_TOTAL + '</small></div></div>').join('')
+        : '<div class="aw-empty">' + (any ? '동점으로 해당 순위 없음' : '채점이 시작되면 표시됩니다') + '</div>';
+      return '<div class="aw a' + (i + 1) + '"><div class="aw-t">' + t + (who.length > 1 ? '<span class="tie">동점</span>' : '') + '</div>' + body + '</div>';
+    }).join('');
+    $('#awnote').textContent = !any ? '' : (final ? '모든 심사위원의 채점이 끝난 최종 결과입니다.' :
+      '아직 채점 중이라 순위가 바뀔 수 있습니다 (채점 ' + total + ' / ' + need + ').') + (tie ? ' 동점이 있어 시상 기준 확인이 필요합니다.' : '');
+  }
 
   function renderResults(res) {
     const total = res.reduce((a, r) => a + r.done, 0), need = C.NEEDED * res.length;
     $('#overall').textContent = total + ' / ' + need;
+    renderAwards(res, total, need);
     const sorted = res.slice().sort((a, b) => a.rank - b.rank || a.order - b.order);
     const max = C.MAX_TOTAL;
     $('#ranks').innerHTML = total === 0 ? '<li class="empty">아직 제출된 점수가 없습니다.</li>' : sorted.map(r =>
-      '<li class="rk' + (r.rank === 1 && r.done ? ' top1' : '') + '"><div class="no">' + (r.done ? r.rank : '–') + '</div>' +
+      '<li class="rk"><div class="no">' + (r.done ? r.rank : '–') + '</div>' +
       '<div><div class="sg">' + r.order + '번 · ' + esc(r.song) + '</div><div class="nm">' + esc(r.label) + '</div><div class="meta">전문 ' + r.expertSum + ' · 참가자 ' + r.peerSum +
       ' · 채점 ' + r.done + '/' + r.needed + (r.complete ? '' : ' (진행 중)') + '</div>' +
       '<div class="meter"><i style="width:' + Math.min(100, r.total / max * 100).toFixed(1) + '%"></i></div></div>' +
@@ -395,8 +496,7 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     const head1 = '<tr><th colspan="3"></th><th class="ge" colspan="' + C.EXPERTS.length + '">전문 심사위원</th>' +
       '<th class="ge" colspan="' + C.PEERS.length + '">참가자 심사위원</th><th class="ge" colspan="2"></th></tr>';
     const head2 = '<tr><th class="l">순서</th><th class="l">곡명</th><th class="l nm">참가자명</th>' +
-      C.JUDGES.map((j, i) => '<th' + (i === 0 || i === C.EXPERTS.length ? ' class="ge"' : '') + '>' + esc(j) +
-        (C.ROLES[j] ? '<small>' + esc(C.ROLES[j]) + '</small>' : '') + '</th>').join('') +
+      C.JUDGES.map((j, i) => '<th' + (i === 0 || i === C.EXPERTS.length ? ' class="ge"' : '') + '>' + esc(j) + '</th>').join('') +
       '<th class="ge">최종 총점</th><th>최종 순위</th></tr>';
     const body = res.map(r => '<tr><td class="l">' + r.order + '</td><td class="l sgc">' + esc(r.song) + '</td><td class="nm">' + esc(r.label) + '</td>' +
       C.JUDGES.map((j, i) => {
@@ -426,6 +526,7 @@ textarea{width:100%;min-height:160px;margin-top:12px;font:13px/1.4 ui-monospace,
     timer = setInterval(() => { if (document.visibilityState === 'visible') refreshResults(); }, 5000);
   }
   function stopResults() { clearInterval(timer); timer = null; }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && timer) refreshResults(); });
 
   $('#refresh').addEventListener('click', refreshResults);
   $('#copy').addEventListener('click', async () => {
